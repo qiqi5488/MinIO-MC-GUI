@@ -15,3 +15,14 @@ app-data/
 _staging/
 _dltest/
 _dlverify/
+
+# 前端开发依赖（npm install 生成）
+node_modules/
+
+# 编译时打包进程序的 mc.exe（约 30 MB），不进仓库；见 src-tauri/resources/README.md
+/src-tauri/resources/mc.exe
+
+# 编辑器
+.vscode/*
+!.vscode/extensions.json
+.idea

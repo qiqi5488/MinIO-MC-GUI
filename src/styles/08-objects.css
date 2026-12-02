@@ -1,0 +1,97 @@
+.objects-panel .search-wrap .path-count {
+  position: absolute; right: 10px; font: var(--t-xs)/1 var(--font-small); color: var(--ink-3); pointer-events: none;
+}
+.objects-panel .search-wrap input { padding-right: 48px; }
+/* When the view is shown, the whole table rises (moving the scroll box itself never makes it scroll) and the rows
+   fade in; the header is not faded, because it carries its own backdrop blur. */
+.table-shell {
+  position: relative; flex: 1; min-height: 0; overflow: auto; border-top: 1px solid var(--line);
+  transition: box-shadow .2s var(--ease-out), translate .38s var(--ease-out);
+}
+tbody { transition: opacity .28s var(--ease-out); }
+@starting-style {
+  .table-shell { translate: 0 8px; }
+  tbody { opacity: 0; }
+}
+table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+th {
+  position: sticky; top: 0; z-index: 1; height: 38px; padding: 0 14px; text-align: left;
+  font: 600 var(--t-xs)/1 var(--font-small); color: var(--ink-3);
+  background: var(--thead);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+}
+th:nth-child(2) { width: 112px; text-align: right; }
+th:nth-child(3) { width: 168px; }
+th.action-column { width: 276px; text-align: right; padding-right: 18px; }
+td { height: 46px; padding: 0 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tbody tr:last-child td { border-bottom-color: transparent; }
+tbody tr { transition: background-color .12s; }
+tbody tr:hover { background: var(--hover); }
+/* Objects that an upload just added or changed light up once (main.js, refreshObjects). */
+tbody tr.is-fresh { animation: fresh-row 2.6s var(--ease-in-out); }
+@keyframes fresh-row { from, 30% { background-color: var(--accent-soft); } to { background-color: transparent; } }
+.object-name { overflow: hidden; text-overflow: ellipsis; }
+/* File type icons (file-types.js): each tile is tinted with its type's colour. The same colours mark the tile of
+   a transfer that is still waiting (09-transfers.css). */
+[data-type] { --tone: var(--type-slate); }
+[data-type="folder"] { --tone: var(--accent-ink); }
+[data-type="archive"] { --tone: var(--type-amber); }
+[data-type="image"], [data-type="design"] { --tone: var(--violet); }
+[data-type="video"] { --tone: var(--type-rose); }
+[data-type="audio"], [data-type="slide"] { --tone: var(--type-orange); }
+[data-type="pdf"] { --tone: var(--type-red); }
+[data-type="doc"], [data-type="app"] { --tone: var(--type-blue); }
+[data-type="sheet"] { --tone: var(--type-green); }
+.file-icon {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 10px; vertical-align: middle;
+  border-radius: var(--r-chip); color: var(--tone, var(--accent-ink));
+  background: color-mix(in srgb, var(--tone, var(--accent-ink)) 13%, transparent);
+}
+.file-icon svg { width: 16px; height: 16px; }
+.object-key { vertical-align: middle; }
+td.numeric { text-align: right; color: var(--ink-2); }
+.date-cell { color: var(--ink-2); }
+.row-actions { display: flex; justify-content: flex-end; gap: 2px; }
+.row-action {
+  display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 7px;
+  border-radius: var(--r-chip); font-size: var(--t-sm); font-weight: 600; color: var(--ink-3);
+  transition: background-color .12s, color .12s, scale .12s var(--ease-out);
+}
+.row-action:active { scale: .93; }
+.row-action svg { width: 15px; height: 15px; }
+tr:hover .row-action { color: var(--ink-2); }
+.row-action:hover { color: var(--accent-ink); background: var(--accent-soft); }
+.row-action.danger:hover { color: var(--btn-danger-ink); background: var(--danger-soft); }
+
+.empty-state {
+  position: absolute; inset: 38px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 24px; text-align: center; color: var(--ink-3); font-size: var(--t-sm);
+  transition: opacity .3s var(--ease-out), scale .4s var(--ease-out);
+}
+/* fades in and settles, without moving down: moving it would overflow the table and flash its scrollbar */
+@starting-style { .empty-state { opacity: 0; scale: .98; } }
+.empty-state strong { font: 600 var(--t-lg)/1.3 var(--font-display); color: var(--ink); }
+.empty-icon {
+  display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px;
+  border-radius: var(--r-control); color: var(--ink-2); background: var(--hover); box-shadow: inset 0 0 0 1px var(--line);
+}
+.empty-icon svg { width: 26px; height: 26px; stroke-width: 1.5; }
+
+/* Dragging files over the object list: the pane takes an accent rim and says what releasing will do. The label
+   floats over the panel rather than sitting in the scrolling table, so it never adds to the table's height. */
+.objects-panel.is-dragover .table-shell { border-radius: var(--r-row); box-shadow: inset 0 0 0 2px var(--accent); }
+/* the sticky header covers the top of that rim, so the header draws its own part of it */
+.objects-panel.is-dragover th { box-shadow: inset 0 2px 0 var(--accent); }
+.objects-panel.is-dragover th:first-child { box-shadow: inset 0 2px 0 var(--accent), inset 2px 0 0 var(--accent); }
+.objects-panel.is-dragover th:last-child { box-shadow: inset 0 2px 0 var(--accent), inset -2px 0 0 var(--accent); }
+.objects-panel.is-dragover::after {
+  content: "松开即上传到当前位置";
+  position: absolute; left: 0; right: 0; bottom: calc(var(--slab-pad) + 16px); z-index: 2;
+  width: max-content; margin: 0 auto; pointer-events: none;
+  padding: 8px 16px; border-radius: var(--r-control); font-weight: 600; color: var(--btn-primary-ink);
+  background: light-dark(rgba(232, 244, 248, .82), rgba(20, 44, 56, .82)); backdrop-filter: blur(12px);
+  box-shadow: var(--btn-primary-edge);
+  animation: drop-hint .28s var(--ease-out) both;
+}
+@keyframes drop-hint { from { opacity: 0; translate: 0 10px; scale: .96; } }

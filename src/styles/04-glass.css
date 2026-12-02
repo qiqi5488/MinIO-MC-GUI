@@ -1,0 +1,36 @@
+/* Glass surfaces ([data-glass]): a single layer behind the element's content. It blurs and brightens what is
+   behind it, and glass/refraction.js adds a displacement map so the background bends slightly at the rim.
+   The element carries the soft drop shadow; the layer carries the fill and one bright edge.
+   Never put opacity, filter or mask on a glass element or its ancestors: that cuts the layer off from the background. */
+[data-glass] {
+  --glass-r: var(--r-slab);
+  --bezel: 14px;
+  --depth: 10;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--glass-r);
+  box-shadow: var(--glass-shadow);
+}
+[data-glass]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glass-fill);
+  box-shadow: var(--glass-edge);
+  backdrop-filter: blur(var(--frost)) saturate(var(--glass-sat));
+  pointer-events: none;
+}
+/* Blur first, then bend. The other order crops the backdrop to the element before blurring, so the blur pulls in
+   transparency at the edges and the sharp, unblurred background shows through there as a thin fringe. */
+[data-glass].is-refracting::before {
+  backdrop-filter: blur(var(--frost)) saturate(var(--glass-sat)) var(--refract);
+}
+/* Dialogs sit over busy UI text, so their glass is thicker: more blur and a denser fill. */
+[data-glass="sheet"] {
+  --glass-r: var(--r-sheet);
+  --frost: 40px;
+  --glass-fill: linear-gradient(180deg, light-dark(rgba(255, 255, 255, .7), rgba(34, 40, 56, .7)),
+    light-dark(rgba(255, 255, 255, .6), rgba(26, 31, 45, .7)));
+}

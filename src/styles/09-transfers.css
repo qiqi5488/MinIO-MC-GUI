@@ -1,0 +1,144 @@
+/* Transfer queue. A row keeps its element for the whole transfer (main.js updates it in place), so a change of
+   state is a transition: the icon tile changes glyph and tint, the bar changes colour. */
+/* never scrolls sideways: a row sliding out to the right must not bring up a horizontal scrollbar */
+.transfer-queue { flex: 1; min-height: 0; overflow: hidden auto; border-top: 1px solid var(--line); }
+.transfer-item { position: relative; isolation: isolate; padding: 13px 16px 12px; border-bottom: 1px solid var(--line); }
+.transfer-item:last-child { border-bottom-color: transparent; }
+.transfer-item-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+
+/* Icon tile: one glyph per state, stacked; the current one springs in. */
+.transfer-file-icon {
+  display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden;
+  border-radius: var(--r-chip); color: var(--ink-2); background: var(--hover); box-shadow: inset 0 0 0 1px var(--line);
+  transition: color .3s, background-color .3s;
+}
+.transfer-file-icon svg { width: 17px; height: 17px; }
+.glyph {
+  grid-area: 1 / 1; display: grid; place-items: center; opacity: 0; scale: .4;
+  transition: opacity .2s var(--ease-in-out), scale .45s var(--ease-spring);
+}
+.transfer-item:is(.queued, .cancelled) .glyph-file,
+.transfer-item:is(.running, .paused) .glyph-move,
+.transfer-item.done .glyph-done,
+.transfer-item.failed .glyph-fail { opacity: 1; scale: 1; }
+/* waiting: the file's type colour, as in the object list (08-objects.css) */
+.transfer-item.queued .transfer-file-icon[data-type] { color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); }
+.transfer-item.running[data-kind="upload"] .transfer-file-icon { color: var(--accent-ink); background: var(--accent-soft); }
+.transfer-item.running[data-kind="download"] .transfer-file-icon { color: var(--violet); background: var(--violet-soft); }
+.transfer-item.paused .transfer-file-icon { color: var(--warning); background: var(--warning-soft); }
+.transfer-item.done .transfer-file-icon { color: var(--success); background: var(--success-soft); }
+.transfer-item.failed .transfer-file-icon { color: var(--danger); background: var(--danger-soft); }
+/* While a transfer runs, its arrow keeps passing through the tile, up for uploads and down for downloads.
+   Pausing stops it. */
+.glyph-move svg { --travel: -1; }
+.transfer-item[data-kind="download"] .glyph-move svg { --travel: 1; }
+.transfer-item.running .glyph-move svg { animation: travel 1.3s cubic-bezier(.3, .1, .5, 1) infinite; }
+@keyframes travel {
+  0% { translate: 0 calc(var(--travel) * -6px); opacity: 0; }
+  20%, 75% { opacity: 1; }
+  100% { translate: 0 calc(var(--travel) * 6px); opacity: 0; }
+}
+/* The check draws itself as it springs in (its path has pathLength="1"). */
+.glyph-done path { stroke-width: 2.1; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .4s var(--ease-out) .1s; }
+.transfer-item.done .glyph-done path { stroke-dashoffset: 0; }
+.glyph-fail svg { stroke-width: 2.2; }
+
+.transfer-file-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.transfer-file-copy strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .3s; }
+.transfer-file-copy > span { display: flex; align-items: center; gap: 7px; font: var(--t-xs)/1.4 var(--font-small); color: var(--ink-3); }
+.transfer-item.cancelled .transfer-file-copy strong { color: var(--ink-2); }
+.kind-chip { padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+.kind-chip.upload { color: var(--accent-ink); background: var(--accent-soft); }
+.kind-chip.download { color: var(--violet); background: var(--violet-soft); }
+
+.queue-actions { display: flex; gap: 2px; }
+.queue-action, .queue-remove {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r-chip);
+  font-size: 0; color: var(--ink-3);
+  transition: background-color .15s, color .15s, scale .15s var(--ease-out);
+}
+.queue-action::before, .queue-remove::before {
+  content: ""; width: 15px; height: 15px; background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.queue-action[data-pause] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='2.5' width='3' height='11' rx='1.2'/%3E%3Crect x='9.5' y='2.5' width='3' height='11' rx='1.2'/%3E%3C/svg%3E"); }
+.queue-action[data-resume] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 2.8c0-.8.9-1.3 1.6-.8l6.5 4.6c.6.4.6 1.3 0 1.7l-6.5 4.6c-.7.5-1.6 0-1.6-.8z'/%3E%3C/svg%3E"); }
+.queue-action[data-cancel] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='3' width='10' height='10' rx='2.4'/%3E%3C/svg%3E"); }
+.queue-remove { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E"); }
+.queue-action:hover, .queue-remove:hover { color: var(--ink); background: var(--hover); }
+.queue-action.danger:hover { color: var(--danger); background: var(--danger-soft); }
+.queue-action:active, .queue-remove:active { scale: .86; }
+/* Buttons that replace others when the state changes (pause → resume, cancel → remove) pop in. */
+.queue-action.is-new, .queue-remove.is-new { animation: action-in .32s var(--ease-spring) both; }
+@keyframes action-in { from { opacity: 0; scale: .5; } }
+
+.progress-track { position: relative; height: 5px; margin: 11px 0 7px 44px; border-radius: 3px; background: var(--line-strong); overflow: hidden; }
+.progress-fill {
+  display: block; height: 100%; border-radius: inherit;
+  background-color: var(--accent);
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, .16));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+  /* Progress comes in several times a second; gliding linearly between reports reads as one steady movement. */
+  transition: width .4s linear, background-color .35s;
+}
+.transfer-item.running .progress-fill {
+  background-image: linear-gradient(90deg, transparent 25%, rgba(255, 255, 255, .36) 50%, transparent 75%),
+    linear-gradient(90deg, transparent, rgba(255, 255, 255, .16));
+  background-size: 200% 100%, auto;
+  animation: sheen 1.6s linear infinite;
+}
+@keyframes sheen { from { background-position: 0 0, 0 0; } to { background-position: -200% 0, 0 0; } }
+.transfer-item.paused .progress-fill { background-color: var(--warning); }
+.transfer-item.done .progress-fill { background-color: var(--success); }
+.transfer-item.failed .progress-fill { background-color: var(--danger); }
+.transfer-item.cancelled .progress-fill { background-color: var(--ink-3); }
+/* Started, but mc has not reported a byte yet: a glint sweeps the empty track, so the row answers at once. */
+.progress-track::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 38%; border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0; translate: -100% 0;
+}
+.transfer-item.is-waiting .progress-track::after { opacity: .9; animation: seek 1.3s var(--ease-in-out) infinite; }
+@keyframes seek { to { translate: 265% 0; } }
+
+.transfer-item-foot { display: flex; justify-content: space-between; gap: 12px; margin-left: 44px; font: var(--t-xs)/1.4 var(--font-small); color: var(--ink-3); }
+.transfer-percent { font-weight: 600; color: var(--ink-2); transition: color .3s; }
+.transfer-item.failed .transfer-detail { color: var(--danger); font-weight: 600; }
+.transfer-item.done .transfer-percent { color: var(--success); }
+
+/* New rows rise in; a batch comes in one after another (main.js sets --enter-delay). Removed rows slide out to
+   the right and close their gap (main.js, removeTransferRow). */
+.transfer-item.is-entering { animation: row-enter .38s var(--ease-out) var(--enter-delay, 0ms) both; }
+@keyframes row-enter { from { opacity: 0; scale: .97; } }
+/* Finishing lights the row up once: green with a ring from the tile when done, red with a short shake when it
+   failed. */
+.transfer-item::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--flash, transparent); opacity: 0;
+}
+.transfer-item.just-done { --flash: var(--success-soft); }
+.transfer-item.just-failed { --flash: var(--danger-soft); }
+.transfer-item:is(.just-done, .just-failed)::before { animation: row-flash 1.5s var(--ease-out); }
+@keyframes row-flash { from, 25% { opacity: 1; } to { opacity: 0; } }
+.transfer-item.just-done .transfer-file-icon { animation: tile-ring .8s var(--ease-out); }
+@keyframes tile-ring {
+  from { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 0 color-mix(in srgb, var(--success) 45%, transparent); }
+  to { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 10px transparent; }
+}
+.transfer-item.just-failed > * { animation: row-shake .45s var(--ease-in-out); }
+@keyframes row-shake { 20% { translate: -5px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 1.5px 0; } }
+
+.queue-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  height: 100%; padding: 32px; text-align: center; color: var(--ink-3); font-size: var(--t-sm);
+  transition: opacity .3s var(--ease-out), scale .4s var(--ease-out);
+}
+/* settles without moving down, which would overflow the queue and flash its scrollbar */
+@starting-style { .queue-empty { opacity: 0; scale: .98; } }
+.queue-empty strong { font: 600 var(--t-lg)/1.3 var(--font-display); color: var(--ink); }
+.queue-empty span:last-child { max-width: 34em; }
+.queue-empty-icon {
+  display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 6px;
+  border-radius: var(--r-control); color: var(--ink-2); background: var(--hover); box-shadow: inset 0 0 0 1px var(--line);
+}
+.queue-empty-icon svg { width: 26px; height: 26px; stroke-width: 1.5; }

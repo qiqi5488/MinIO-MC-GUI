@@ -1,0 +1,48 @@
+/* Dialogs: a plain tinted scrim (no blur, no opacity, so the sheet's glass still sees the app behind it)
+   and a thick glass sheet that rises into place. */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center; padding: 24px; overflow: auto;
+  background: var(--scrim);
+  transition: background-color .22s ease-out;
+}
+@starting-style { .modal { background-color: transparent; } }
+.modal-card {
+  display: flex; flex-direction: column; gap: 14px;
+  width: min(460px, 100%); padding: 22px 24px 20px;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+@starting-style { .modal .modal-card { transform: translateY(12px) scale(.97); } }
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.modal-header h2 { font-size: var(--t-xl); line-height: 1.25; }
+.modal-subtitle { margin-top: 4px; font-size: var(--t-sm); color: var(--ink-3); overflow-wrap: anywhere; }
+.modal-header .icon-button { margin: -4px -8px 0 0; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+.field input, .field textarea {
+  width: 100%; height: 38px; padding: 0 12px; border: 0; outline: 0;
+  border-radius: var(--r-control); background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow .15s, background-color .15s;
+}
+.field textarea { height: auto; padding: 9px 12px; resize: none; font: var(--t-sm)/1.55 var(--font-small); word-break: break-all; }
+.field input:focus-visible, .field textarea:focus-visible {
+  background: var(--well-focus);
+  box-shadow: var(--ring);
+}
+.form-error { font-size: var(--t-sm); color: var(--btn-danger-ink); background: var(--danger-soft); padding: 8px 12px; border-radius: var(--r-chip); }
+.confirm-message { color: var(--ink-2); line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+.share-expiry { display: flex; flex-direction: column; gap: 8px; }
+.share-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+.share-expiry-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+  border-radius: var(--r-control); background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.share-expiry-row .button { height: 32px; border-radius: calc(var(--r-control) - 4px); background: transparent; box-shadow: none; }
+.share-expiry-row .button:hover { background: var(--btn-secondary-hover); box-shadow: var(--btn-secondary-edge); }
+.share-hint { min-height: 1.5em; font-size: var(--t-sm); color: var(--ink-3); }
+

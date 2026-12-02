@@ -1,0 +1,58 @@
+/* Narrower size and date columns leave the file name room next to the four row actions of an image. */
+@media (max-width: 1180px) {
+  th:nth-child(3) { width: 146px; }
+  th:nth-child(2) { width: 92px; }
+}
+@media (max-width: 1080px) {
+  :root { --sidebar-width: 236px; --gap: 12px; }
+  .search-wrap { width: 200px; }
+}
+/* Below this width the four labelled row actions would squeeze the file name out, so they become icons (each has a
+   title for its tooltip). */
+@media (max-width: 1040px) {
+  th.action-column { width: 160px; }
+  .row-action { font-size: 0; gap: 0; width: 30px; justify-content: center; padding: 0; }
+}
+@media (max-width: 900px) {
+  th:nth-child(3), td.date-cell { display: none; }
+}
+@media (max-width: 720px) {
+  :root { --sidebar-width: 208px; --gap: 10px; }
+  .panel-header { flex-wrap: wrap; }
+  .search-wrap { width: 100%; }
+  .panel-actions { flex-wrap: wrap; width: 100%; }
+  .panel-heading .panel-meta { display: none; }
+  th:nth-child(2), td.numeric { display: none; }
+  td { padding: 0 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* "Transparency effects" turned off in Windows: solid surfaces, no blur, no refraction. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-glass]::before, th, .alert, .objects-panel.is-dragover::after { backdrop-filter: none !important; }
+  [data-glass]::before { background: light-dark(#f7f9fc, #1b202c); }
+  .objects-panel.is-dragover::after { background: light-dark(#e8f4f8, #142c38); }
+}
+
+/* High contrast themes replace colours and drop box shadows; keep every surface outlined, and draw what only
+   colour or a shadow showed with system colours instead: the focus ring, the queue's icon buttons (masks painted
+   with the background colour) and the progress bars. The image dialog's options are handled at the end of
+   14-media.css, which loads after this file. */
+@media (forced-colors: active) {
+  [data-glass], .button, .search-wrap, .field input, .field textarea, .alert, .connection-tab.active, .nav-item.active {
+    border: 1px solid CanvasText;
+  }
+  .scene { display: none; }
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  .queue-action::before, .queue-remove::before { background: ButtonText; }
+  .queue-action:hover::before, .queue-remove:hover::before { background: Highlight; }
+  .progress-track { outline: 1px solid CanvasText; }
+  .transfer-item[data-status] .progress-fill { background: Highlight; }
+  .search-wrap svg { color: CanvasText; }
+  /* dragging files over the list: the whole panel is outlined (an outline is not covered by the sticky header) */
+  .objects-panel.is-dragover { outline: 2px solid Highlight; outline-offset: -2px; }
+  .objects-panel.is-dragover::after { border: 1px solid CanvasText; }
+}

@@ -1,0 +1,9 @@
+/* The background: a calm gradient with two broad colour fields, one behind each slab, so the frosted glass
+   picks up a gentle shift in colour. Nothing else, no lines or decorations. */
+.scene {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(55% 70% at 12% 18%, var(--bg-glow-1), transparent 70%),
+    radial-gradient(60% 75% at 88% 86%, var(--bg-glow-2), transparent 70%),
+    var(--bg-base);
+}

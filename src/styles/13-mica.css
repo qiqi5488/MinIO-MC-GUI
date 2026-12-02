@@ -1,0 +1,19 @@
+/* Windows 11: the window itself is Mica, the system's own frosted material (src-tauri/src/lib.rs sets it and the
+   page gets data-mica). Mica already blurs and tints the desktop behind the window, so the page draws no
+   background, and the sidebar and panels become thin light layers on it instead of blurring a background of their
+   own. Dialogs keep their glass: they sit over the app, not over the desktop. */
+:root[data-mica] {
+  --mica-layer: light-dark(rgba(255, 255, 255, .5), rgba(255, 255, 255, .045));
+  --mica-layer-edge: inset 0 0 0 1px light-dark(rgba(255, 255, 255, .7), rgba(255, 255, 255, .07)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, .95), rgba(255, 255, 255, .1));
+  --mica-shadow: 0 1px 2px var(--shade), 0 8px 24px -16px var(--shade);
+}
+:root[data-mica] body { background: transparent; }
+:root[data-mica] .scene { display: none; }
+:root[data-mica] [data-glass="slab"] { box-shadow: var(--mica-shadow); }
+:root[data-mica] [data-glass="slab"]::before,
+:root[data-mica] [data-glass="slab"].is-refracting::before {
+  background: var(--mica-layer);
+  box-shadow: var(--mica-layer-edge);
+  backdrop-filter: none;
+}

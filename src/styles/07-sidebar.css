@@ -1,0 +1,73 @@
+.sidebar {
+  display: flex; flex-direction: column; gap: 14px; min-height: 0;
+  padding: 18px 14px 14px;
+}
+.sidebar-brand { display: flex; align-items: center; gap: 11px; padding: 0 4px; }
+/* The app's own icon (src-tauri/icons, copied to src/assets): a white squircle tile with the logo, as in the
+   taskbar. The soft shadow lifts it off the glass in both themes. */
+.brand-mark { width: 36px; height: 36px; flex: none; filter: drop-shadow(0 1px 2px var(--shade)); }
+.sidebar-brand h1 { flex: 1; min-width: 0; font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-toggle { width: 32px; height: 32px; margin-right: -4px; }
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle .icon-sun, :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+.connection-cta { width: 100%; height: 40px; }
+/* Until a connection exists, creating one is the only thing to do, so the button becomes the primary action. */
+.sidebar:has(#connectionHint:not(.hidden)) .connection-cta { color: var(--btn-primary-ink); background: var(--btn-primary); box-shadow: var(--btn-primary-edge); }
+.sidebar-label { font: 600 var(--t-xs)/1 var(--font-small); color: var(--ink-3); padding: 0 8px 6px; }
+
+.connections-section { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.connection-tabs { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; margin: -4px; padding: 4px; }
+.connection-tab { position: relative; display: flex; align-items: center; border-radius: var(--r-row); }
+.connection-tab:hover { background: var(--hover); }
+.connection-tab.active { background: var(--chip-active); box-shadow: var(--chip-active-edge); }
+.connection-tab-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; padding: 8px 32px 8px 12px; text-align: left; border-radius: inherit; }
+.connection-tab-name { font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.connection-tab.active .connection-tab-name { color: var(--accent-ink); }
+.connection-tab-meta { font: var(--t-xs)/1.4 var(--font-small); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.connection-tab-remove {
+  position: absolute; right: 6px; top: 50%; translate: 0 -50%;
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-chip);
+  color: var(--ink-3); font-size: 17px; line-height: 1; opacity: 0; transition: opacity .15s;
+}
+.connection-tab:hover .connection-tab-remove, .connection-tab-remove:focus-visible { opacity: 1; }
+.connection-tab-remove:hover { color: var(--danger); background: var(--danger-soft); }
+.connection-tab-main:focus-visible, .connection-tab-remove:focus-visible { box-shadow: var(--ring); }
+/* Controls inside scrolling lists: when keyboard focus scrolls one into view, it stops with room for its focus ring
+   (in the object table, clear of the sticky header too). */
+.connection-tab-main, .connection-tab-remove, .queue-action, .queue-remove { scroll-margin: 6px 0; }
+.row-action { scroll-margin: 44px 0 6px; }
+.connection-hint { font-size: var(--t-sm); color: var(--ink-3); padding: 2px 8px 8px; text-wrap: balance; }
+
+.connection-status { display: flex; align-items: center; gap: 8px; padding: 12px 8px 2px; min-width: 0; }
+.status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; corner-shape: round; background: var(--ink-3); }
+.status-dot.ok { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
+.status-dot.working { background: var(--warning); box-shadow: 0 0 0 3px var(--warning-soft); animation: pulse 1.2s ease-in-out infinite; }
+.status-dot.error { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+.status-pill { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-pill.ok { color: var(--success); }
+.status-pill.working { color: var(--warning); }
+.status-pill.error { color: var(--danger); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px transparent; } }
+.connection-links { display: flex; justify-content: space-between; padding: 4px 0 0; }
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px;
+  border-radius: var(--r-row); color: var(--ink-2); font-weight: 600; text-align: left;
+  transition: background-color .2s, color .2s, box-shadow .2s;
+}
+.nav-item svg { width: 17px; height: 17px; }
+.nav-item:hover { background: var(--hover); color: var(--ink); }
+.nav-item.active { color: var(--accent-ink); background: var(--chip-active); box-shadow: var(--chip-active-edge); }
+.nav-item:focus-visible { box-shadow: var(--ring); }
+.nav-text { flex: 1; }
+.nav-count {
+  min-width: 20px; padding: 2px 6px; border-radius: var(--r-chip); text-align: center;
+  font: 700 var(--t-xs)/1.3 var(--font-small); color: var(--btn-primary-ink); background: var(--btn-primary);
+  box-shadow: inset 0 0 0 1px light-dark(rgba(31, 106, 138, .25), rgba(79, 179, 212, .35));
+  transition: scale .4s var(--ease-spring), opacity .2s;
+}
+/* The count pops in when transfers start; main.js bumps it when more are added. */
+@starting-style { .nav-count { scale: .3; opacity: 0; } }
+

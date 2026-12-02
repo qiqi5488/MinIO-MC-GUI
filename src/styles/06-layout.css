@@ -1,0 +1,53 @@
+/* Two glass slabs float over the scene with a gutter between them: the sidebar, and the panel of the current
+   view. The workspace header sits straight on the sky. */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  gap: var(--gap);
+  height: 100vh;
+  padding: var(--gap);
+}
+.workspace { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.workspace-header { display: flex; align-items: flex-end; min-height: 58px; padding: 4px 8px 2px; }
+.workspace-identity { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.workspace-name { font: 600 var(--t-2xl)/1.15 var(--font-display); letter-spacing: -.01em; }
+.workspace-server {
+  font: var(--t-sm)/1.4 var(--font-small); color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.view { display: flex; flex: 1; min-height: 0; }
+/* Switching views: the glass slab stays in place (every view's panel sits in the same spot) while the new content
+   fades in and rises a little. Only content without glass of its own fades (see 04-glass.css). The object table
+   does its own version in 08-objects.css, because its sticky header blurs what is under it. */
+.panel-header, .transfer-queue, .log-box {
+  transition: opacity .28s var(--ease-out), translate .38s var(--ease-out);
+}
+@starting-style {
+  .panel-header, .transfer-queue, .log-box { opacity: 0; translate: 0 8px; }
+}
+.panel {
+  display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0;
+  padding: var(--slab-pad);
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 6px 6px 12px 10px; min-height: 52px;
+}
+.panel-heading { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.panel-heading h2 { flex: none; font-size: var(--t-xl); line-height: 1.2; letter-spacing: -.005em; white-space: nowrap; }
+.panel-meta {
+  font: var(--t-sm)/1.4 var(--font-small); color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.panel-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.count-badge {
+  font: 600 var(--t-sm)/1 var(--font-small); color: var(--ink-2);
+  padding: 4px 8px; border-radius: var(--r-chip); background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}

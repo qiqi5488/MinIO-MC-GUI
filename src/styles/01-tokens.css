@@ -1,0 +1,118 @@
+/* Design tokens. Each colour is light-dark(light value, dark value); the active theme is chosen by color-scheme:
+   it follows Windows until the user picks one with the theme button (glass/theme.js sets data-theme).
+   The accent is the deep water of a lake: teal, not a foreign blue. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --font-small: "Segoe UI Variable Small", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace;
+  --t-xs: 11.5px;
+  --t-sm: 12.5px;
+  --t-md: 13.5px;
+  --t-lg: 15px;
+  --t-xl: 18px;
+  --t-2xl: 22px;
+
+  --ink: light-dark(#15213a, #eef1f6);
+  --ink-2: light-dark(#424d66, #c3c9d4);
+  --ink-3: light-dark(#525d76, #9aa3b3);
+  --accent: light-dark(#1f6a8a, #4fb3d4);
+  --accent-hi: light-dark(#2d87a9, #7fd0ea);
+  --accent-ink: light-dark(#175a77, #7fcfe8);
+  --accent-soft: light-dark(rgba(31, 106, 138, .12), rgba(79, 179, 212, .15));
+  --violet: light-dark(#554dc2, #c0baff);
+  --violet-soft: light-dark(rgba(85, 77, 194, .12), rgba(169, 162, 255, .15));
+  --danger: light-dark(#b8344e, #ff8a9b);
+  --danger-soft: light-dark(rgba(194, 58, 84, .12), rgba(255, 138, 155, .14));
+  --success: light-dark(#11744f, #5ad2a0);
+  --success-soft: light-dark(rgba(19, 128, 90, .13), rgba(90, 210, 160, .14));
+  --warning: light-dark(#a4600b, #f2b766);
+  --warning-soft: light-dark(rgba(164, 96, 11, .14), rgba(242, 183, 102, .15));
+  --line: light-dark(rgba(21, 33, 58, .08), rgba(255, 255, 255, .07));
+  --line-strong: light-dark(rgba(21, 33, 58, .15), rgba(255, 255, 255, .14));
+  --shade: light-dark(rgba(32, 52, 92, .1), rgba(0, 0, 0, .3));
+  --ring-gap: light-dark(rgba(255, 255, 255, .9), rgba(8, 12, 22, .9));
+  --ring: 0 0 0 2px var(--ring-gap), 0 0 0 4px light-dark(rgba(31, 106, 138, .55), rgba(79, 179, 212, .75));
+
+  /* controls: every button is glass like the panels; the primary one is tinted with the lake accent */
+  --btn-primary: light-dark(rgba(31, 106, 138, .13), rgba(79, 179, 212, .17));
+  --btn-primary-hover: light-dark(rgba(31, 106, 138, .2), rgba(79, 179, 212, .25));
+  --btn-primary-ink: light-dark(#145470, #a6e0f2);
+  --btn-primary-edge: inset 0 0 0 1px light-dark(rgba(31, 106, 138, .3), rgba(79, 179, 212, .42)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, .85), rgba(255, 255, 255, .14)), 0 1px 2px var(--shade);
+  --btn-danger: light-dark(rgba(194, 58, 84, .11), rgba(255, 138, 155, .14));
+  --btn-danger-hover: light-dark(rgba(194, 58, 84, .18), rgba(255, 138, 155, .22));
+  --btn-danger-ink: light-dark(#9e2640, #ffb0bc);
+  --btn-danger-edge: inset 0 0 0 1px light-dark(rgba(194, 58, 84, .32), rgba(255, 138, 155, .4)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, .85), rgba(255, 255, 255, .12)), 0 1px 2px var(--shade);
+  --btn-tinted: light-dark(rgba(255, 255, 255, .6), rgba(255, 255, 255, .08));
+  --btn-tinted-ink: light-dark(#175a77, #8fd6ec);
+  --btn-tinted-edge: inset 0 1px 0 light-dark(rgba(255, 255, 255, .95), rgba(255, 255, 255, .12)),
+    inset 0 0 0 1px light-dark(rgba(31, 106, 138, .24), rgba(79, 179, 212, .32));
+  --btn-secondary: light-dark(rgba(255, 255, 255, .58), rgba(255, 255, 255, .08));
+  --btn-secondary-hover: light-dark(rgba(255, 255, 255, .85), rgba(255, 255, 255, .14));
+  --btn-secondary-edge: inset 0 1px 0 light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .12)),
+    inset 0 0 0 1px light-dark(rgba(21, 33, 58, .09), rgba(255, 255, 255, .07));
+  --chip-active: light-dark(rgba(255, 255, 255, .64), rgba(255, 255, 255, .1));
+  --chip-active-edge: inset 0 1px 0 light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .12)),
+    inset 0 0 0 1px light-dark(rgba(255, 255, 255, .5), rgba(255, 255, 255, .06));
+  --well: light-dark(rgba(255, 255, 255, .45), rgba(0, 0, 0, .22));
+  --well-focus: light-dark(rgba(255, 255, 255, .85), rgba(0, 0, 0, .34));
+  --hover: light-dark(rgba(255, 255, 255, .5), rgba(255, 255, 255, .06));
+  --scrim: light-dark(rgba(24, 36, 66, .18), rgba(2, 4, 12, .42));
+  --thead: light-dark(rgba(255, 255, 255, .34), rgba(30, 36, 52, .4));
+  --alert-bg: light-dark(rgba(255, 232, 237, .66), rgba(70, 20, 32, .6));
+  --alert-edge: light-dark(rgba(194, 58, 84, .2), rgba(255, 138, 155, .22));
+
+  /* background: one calm gradient and two broad, soft colour fields for the glass to pick up */
+  --bg-base: linear-gradient(160deg, light-dark(#e3ebf5, #0f1522), light-dark(#d6e2ee, #121a2a) 55%, light-dark(#dfe3f1, #141627));
+  --bg-glow-1: light-dark(rgba(92, 170, 196, .38), rgba(52, 146, 182, .26));
+  --bg-glow-2: light-dark(rgba(156, 148, 222, .3), rgba(118, 96, 196, .22));
+
+  /* glass: one layer, a frosted face that bends slightly at the rim, one bright edge, one soft shadow */
+  --frost: 26px;
+  --glass-sat: 1.6;
+  --glass-fill: linear-gradient(180deg, light-dark(rgba(255, 255, 255, .5), rgba(255, 255, 255, .075)),
+    light-dark(rgba(255, 255, 255, .36), rgba(255, 255, 255, .045)));
+  --glass-edge: inset 0 0 0 1px light-dark(rgba(255, 255, 255, .7), rgba(255, 255, 255, .1)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .16));
+  --glass-shadow: 0 1px 2px var(--shade), 0 12px 32px -14px var(--shade), 0 30px 70px -40px var(--shade);
+
+  /* file types (the icon tiles of the object list): the colours people know from office suites and file managers.
+     Each keeps at least 3:1 against its own 13% tint on the glass, in both themes. */
+  --type-blue: light-dark(#2c5fc4, #93b6ff);
+  --type-green: light-dark(#18764a, #74d6a0);
+  --type-orange: light-dark(#bd5418, #ffae7d);
+  --type-red: light-dark(#bf3048, #ff919f);
+  --type-amber: light-dark(#9a6200, #f2c062);
+  --type-rose: light-dark(#ad3477, #ff96cb);
+  --type-slate: light-dark(#4b5874, #b8c1d2);
+
+  /* motion: what arrives slows into place, what changes eases both ways, small confirmations overshoot a touch */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  /* geometry: radii are written as circle sizes and scaled by --k when corners are squircles */
+  --k: 1;
+  --gap: 14px;
+  --slab-pad: 12px;
+  --sidebar-width: 264px;
+  --r-slab: calc(24px * var(--k));
+  --r-sheet: calc(26px * var(--k));
+  --r-control: calc(11px * var(--k));
+  --r-row: calc(10px * var(--k));
+  --r-chip: calc(8px * var(--k));
+}
+
+/* Continuous-curvature corners: a squircle (superellipse, exponent 4) leaves each straight edge with zero
+   curvature, so the outline bends in gradually instead of kinking where a circular arc starts. A squircle of the
+   same radius looks tighter than a circle, so radii are scaled up by 1.6. Pseudo-elements are listed too:
+   a glass layer with round corners inside a squircle box leaves a sliver of unblurred background at each corner. */
+@supports (corner-shape: squircle) {
+  :root { --k: 1.6; }
+  *, *::before, *::after { corner-shape: squircle; }
+}

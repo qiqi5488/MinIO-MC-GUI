@@ -1,0 +1,175 @@
+/* Image processing dialog (media.js). Everything you set or copy is in the left column (presets, parameters, the
+   link and its buttons); the whole right column is the server's processed image. The dialog fills the window height
+   and the parameter panel takes whatever room is left, so nothing ends up hidden below a fixed-height box. */
+.modal-card.media-card { width: min(1040px, 100%); height: calc(100vh - 48px); max-height: 820px; gap: 14px; }
+.media-layout {
+  flex: 1; min-height: 0; display: grid; gap: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+}
+.media-controls { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+
+.media-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  height: 28px; padding: 0 10px; border-radius: 999px; corner-shape: round;
+  font-size: var(--t-xs); font-weight: 600; color: var(--accent-ink);
+  background: var(--btn-tinted); box-shadow: var(--btn-tinted-edge);
+}
+.chip:hover { background: color-mix(in srgb, var(--btn-tinted), var(--accent) 10%); }
+.chip.quiet { color: var(--ink-2); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.chip.quiet:hover { background: var(--hover); }
+
+.media-tabs, .segmented {
+  display: flex; gap: 3px; padding: 3px;
+  border-radius: var(--r-control); background: var(--well); box-shadow: inset 0 0 0 1px var(--line);
+}
+.media-tabs button, .segmented button {
+  flex: 1; min-width: 0; height: 30px; padding: 0 8px; white-space: nowrap;
+  border-radius: calc(var(--r-control) - 3px); font-size: var(--t-sm); font-weight: 600; color: var(--ink-2);
+}
+.media-tabs button:hover, .segmented button:hover { color: var(--ink); }
+.media-tabs button[aria-selected="true"], .segmented button[aria-checked="true"] {
+  color: var(--accent-ink); background: var(--btn-secondary-hover); box-shadow: var(--btn-secondary-edge);
+}
+
+.media-panel {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px 16px;
+  /* the side padding leaves room for the focus ring; the negative margins keep the fields in line with the tabs */
+  padding: 4px 6px 24px 4px; margin: 0 -6px 0 -2px;
+  /* a control reached with Tab is scrolled clear of the faded bottom edge */
+  scroll-padding: 4px 0 28px;
+  /* fades the last row, so a panel that continues below shows it; the bottom padding keeps the end readable */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+.media-panel .field { gap: 4px; }
+.media-panel .field input { height: 34px; }
+.media-panel .field.is-invalid input { box-shadow: inset 0 0 0 1.5px var(--danger); }
+.media-panel .field.is-invalid .field-hint { color: var(--danger); }
+.media-panel .field.wide { grid-column: 1 / -1; }
+.field-label { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+.field-hint { font: var(--t-xs)/1.45 var(--font-small); color: var(--ink-3); }
+.media-panel .field { transition: opacity .15s; }
+.media-panel .field.is-off { opacity: .45; }
+
+.input-unit { position: relative; }
+.input-unit > span { position: absolute; right: 12px; top: 50%; translate: 0 -50%; font-size: var(--t-sm); color: var(--ink-3); pointer-events: none; }
+.input-unit input { padding-right: 34px; }
+.media-panel input[type="number"]::-webkit-inner-spin-button { opacity: .5; }
+
+.position-grid { display: grid; grid-template-columns: repeat(3, 34px); gap: 4px; }
+.position-grid button {
+  display: grid; place-items: center; height: 26px; border-radius: var(--r-chip);
+  background: var(--well); box-shadow: inset 0 0 0 1px var(--line);
+}
+.position-grid button::after { content: ""; width: 6px; height: 6px; border-radius: 50%; corner-shape: round; background: var(--ink-3); opacity: .5; }
+.position-grid button:hover::after { opacity: 1; }
+.position-grid button[aria-checked="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.position-grid button[aria-checked="true"]::after { width: 8px; height: 8px; background: var(--accent); opacity: 1; }
+
+.rect-inputs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rect-inputs label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-xs); color: var(--ink-3); }
+.color-input { display: flex; gap: 8px; align-items: center; }
+.color-input input[type="color"] {
+  flex: none; width: 42px; height: 34px; padding: 4px; border: 0; cursor: pointer;
+  border-radius: var(--r-control); background: var(--well); box-shadow: inset 0 0 0 1px var(--line);
+}
+.color-input input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.color-input input[type="color"]::-webkit-color-swatch { border: 0; border-radius: calc(var(--r-control) - 4px); }
+.color-input .input-unit { flex: 1; }
+
+/* Keyboard focus. These controls draw their own edge, which would replace the focus ring of 02-base.css, so the ring
+   is drawn again here, on top of the edge that marks the selected option. */
+.chip:focus-visible, .media-tabs button:focus-visible, .segmented button:focus-visible,
+.position-grid button:focus-visible, .color-input input[type="color"]:focus-visible { box-shadow: var(--ring); }
+.media-tabs button[aria-selected="true"]:focus-visible,
+.segmented button[aria-checked="true"]:focus-visible { box-shadow: var(--btn-secondary-edge), var(--ring); }
+.position-grid button[aria-checked="true"]:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent), var(--ring); }
+.media-panel .field.is-invalid input:focus-visible { box-shadow: inset 0 0 0 1.5px var(--danger), var(--ring); }
+
+/* The preview takes the whole right column. It sits on a checkerboard, so transparent PNG / WebP output shows as
+   such; its size and how the link was signed float on a small label at the bottom. */
+.media-stage {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; padding: 12px;
+  /* one cell the size of the stage, so max-height: 100% fits the image to it (an auto row would grow to the image) */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  border-radius: var(--r-control); box-shadow: inset 0 0 0 1px var(--line);
+  background: repeating-conic-gradient(light-dark(#eef1f6, #1b2030) 0 25%, light-dark(#ffffff, #242a3b) 0 50%) 0 0 / 18px 18px;
+}
+.media-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity .3s var(--ease-out), filter .3s var(--ease-out); }
+.media-stage img, .media-stage[data-state="error"] .media-state { grid-area: 1 / 1; }
+.media-stage:not([data-state="ok"], [data-state="stale"]) img { visibility: hidden; }
+/* an error leaves the cell to its message (the old image stays loaded, for the dimmed view of a retry) */
+.media-stage[data-state="error"] img { display: none; }
+/* Parameters changed: the last preview stays, dimmed, under the spinner, and brightens when the new one is in. */
+.media-stage[data-state="stale"] img { opacity: .45; filter: saturate(.5); }
+.media-stage:is([data-state="loading"], [data-state="stale"])::after {
+  content: ""; position: absolute; width: 28px; height: 28px; border-radius: 50%; corner-shape: round;
+  border: 3px solid var(--accent-soft); border-top-color: var(--accent); animation: spin .8s linear infinite;
+}
+@keyframes spin { to { rotate: 1turn; } }
+.media-state {
+  position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px);
+  padding: 6px 12px; border-radius: var(--r-chip); font-size: var(--t-sm); color: var(--ink);
+  background: light-dark(rgba(255, 255, 255, .82), rgba(18, 22, 34, .78)); backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px var(--line), 0 4px 14px -8px var(--shade);
+}
+.media-state:empty { display: none; }
+.media-stage:is([data-state="loading"], [data-state="stale"]) .media-state { color: var(--ink-2); }
+/* An error has no image to label, so its message sits in the middle of the stage instead. */
+.media-stage[data-state="error"] .media-state {
+  position: static; max-width: 32em; text-align: center; color: var(--danger); line-height: 1.6;
+}
+.media-link { display: flex; flex-direction: column; gap: 8px; flex: none; padding-top: 12px; border-top: 1px solid var(--line); }
+.media-link-kind { display: flex; align-items: center; gap: 10px; }
+.media-link-kind label { flex: none; font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+.media-link-kind select {
+  flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 0; outline: 0; font: inherit; color: inherit;
+  border-radius: var(--r-control); background: var(--well); box-shadow: inset 0 0 0 1px var(--line);
+}
+.media-link-kind select:focus-visible { box-shadow: var(--ring); }
+.media-link-kind select option { background: light-dark(#ffffff, #1d2230); color: var(--ink); }
+.media-actions { display: flex; align-items: center; gap: 8px; }
+/* One line; the full parameters are in its tooltip and in the link below. */
+.media-query {
+  display: block; padding: 6px 12px; border-radius: var(--r-chip); background: var(--well);
+  font: 12px/1.5 var(--font-mono); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.media-url {
+  width: 100%; padding: 9px 12px; border: 0; outline: 0; resize: none; color: var(--ink);
+  border-radius: var(--r-control); background: var(--well); box-shadow: inset 0 0 0 1px var(--line);
+  font: var(--t-xs)/1.5 var(--font-small); word-break: break-all;
+}
+.media-url:focus-visible { box-shadow: var(--ring); }
+.media-hint { flex: 1; min-width: 0; font-size: var(--t-xs); color: var(--ink-3); }
+
+/* Narrow or short windows: one column that scrolls, the preview first and then everything to set. */
+@media (max-width: 900px), (max-height: 620px) {
+  .modal-card.media-card { height: auto; max-height: none; }
+  .media-layout { grid-template-columns: 1fr; grid-template-rows: none; }
+  .media-stage { order: -1; height: 260px; }
+  .media-panel { flex: none; max-height: 320px; }
+}
+
+/* High contrast themes (see also 12-responsive.css). Options that show their choice only by colour get the
+   theme's highlight colours. These rules sit last on purpose: the rules above have the same specificity. The
+   selected option keeps no shadow of its own, so only system colours show (the focus ring is the outline from
+   12-responsive.css). The spinner is a single Highlight arc, so it can be seen turning. Controls that only had a
+   shadow for an edge get a border. */
+@media (forced-colors: active) {
+  .chip, .media-tabs button, .segmented button, .position-grid button { border: 1px solid ButtonText; }
+  .media-tabs button[aria-selected="true"], .segmented button[aria-checked="true"], .position-grid button[aria-checked="true"],
+  .media-tabs button[aria-selected="true"]:focus-visible, .segmented button[aria-checked="true"]:focus-visible,
+  .position-grid button[aria-checked="true"]:focus-visible {
+    forced-color-adjust: none; color: HighlightText; background: Highlight; box-shadow: none;
+  }
+  .position-grid button::after { forced-color-adjust: none; background: ButtonText; opacity: 1; }
+  .position-grid button[aria-checked="true"]::after { background: HighlightText; }
+  .media-stage:is([data-state="loading"], [data-state="stale"])::after {
+    forced-color-adjust: none; border-color: transparent; border-top-color: Highlight;
+  }
+  /* the swatch keeps its real colour (browsers exempt colour inputs), but not the app's edge shadow */
+  .color-input input[type="color"] { border: 1px solid ButtonText; box-shadow: none; }
+  .media-link-kind select, .media-url, .media-stage { border: 1px solid CanvasText; }
+  /* a value left out of the link is marked by the line style, since colour is gone */
+  .media-panel .field.is-invalid input { border: 2px dashed CanvasText; }
+}
